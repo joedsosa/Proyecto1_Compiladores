@@ -19,6 +19,11 @@
 ";"         { return SEMICOLON; }
 "="         { return ASSIGN; }
 
+"+"         { return PLUS; }
+"-"         { return MINUS; }
+"*"         { return MULT; }
+"/"         { return DIV; }
+
 [ \t\r\n]+  ;
 .           { return yytext[0]; }
 
