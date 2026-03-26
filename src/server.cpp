@@ -5,6 +5,7 @@
 #include <array>
 #include <cstdio>
 #include <memory>
+#include <sys/stat.h>
 
 struct CommandResult {
     int exit_code;
@@ -29,6 +30,9 @@ CommandResult run_command(const std::string& command) {
 }
 
 int main() {
+    // Asegurar que el directorio temp exista
+    mkdir("temp", 0755);
+
     crow::SimpleApp app;
 
     CROW_ROUTE(app, "/")([]() {
@@ -64,20 +68,25 @@ int main() {
         if (!out.is_open()) {
             return crow::response(500, "No se pudo crear temp/input.rs");
         }
-
         out << req.body;
         out.close();
 
+        // Parser: valida sintaxis e imprime AST
         CommandResult parser_result = run_command("./parser temp/input.rs 2>&1");
-        CommandResult lexer_result = run_command("./lexer < temp/input.rs 2>&1");
+
+        // Lexer: imprime tabla de tokens
+        CommandResult lexer_result = run_command("./lexer temp/input.rs 2>&1");
 
         bool success = (parser_result.exit_code == 0);
 
         crow::json::wvalue response;
         response["success"] = success;
-        response["ast_output"] = parser_result.output.empty() ? "Sin salida del parser." : parser_result.output;
-        response["lexer_output"] = lexer_result.output.empty() ? "Sin salida del lexer." : lexer_result.output;
-        response["message"] = success ? "Análisis sintáctico exitoso." : "Se detectaron errores sintácticos.";
+        response["ast_output"]   = parser_result.output.empty()
+                                   ? "Sin salida del parser." : parser_result.output;
+        response["lexer_output"] = lexer_result.output.empty()
+                                   ? "Sin salida del lexer."  : lexer_result.output;
+        response["message"] = success ? "Análisis sintáctico exitoso."
+                                      : "Se detectaron errores sintácticos.";
 
         return crow::response{response};
     });
