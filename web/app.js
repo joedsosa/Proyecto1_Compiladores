@@ -27,10 +27,10 @@ analyzeBtn.addEventListener("click", async () => {
 
     if (data.success) {
       statusBox.className = "status success";
-      statusBox.textContent = "Código válido: análisis sintáctico exitoso.";
+      statusBox.textContent = data.message || "Código válido.";
     } else {
       statusBox.className = "status error";
-      statusBox.textContent = "Código inválido: se detectaron errores sintácticos.";
+      statusBox.textContent = data.message || "Código inválido.";
     }
   } catch (error) {
     statusBox.className = "status error";

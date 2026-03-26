@@ -6,20 +6,26 @@
 #include <cstdio>
 #include <memory>
 
-std::string run_command(const std::string& command) {
+struct CommandResult {
+    int exit_code;
+    std::string output;
+};
+
+CommandResult run_command(const std::string& command) {
     std::array<char, 256> buffer{};
     std::string result;
 
-    std::unique_ptr<FILE, decltype(&pclose)> pipe(popen(command.c_str(), "r"), pclose);
-    if (!pipe) {
-        return "Error: no se pudo ejecutar el comando.";
+    FILE* raw_pipe = popen(command.c_str(), "r");
+    if (!raw_pipe) {
+        return {-1, "Error: no se pudo ejecutar el comando."};
     }
 
-    while (fgets(buffer.data(), static_cast<int>(buffer.size()), pipe.get()) != nullptr) {
+    while (fgets(buffer.data(), static_cast<int>(buffer.size()), raw_pipe) != nullptr) {
         result += buffer.data();
     }
 
-    return result;
+    int status = pclose(raw_pipe);
+    return {status, result};
 }
 
 int main() {
@@ -62,15 +68,16 @@ int main() {
         out << req.body;
         out.close();
 
-        std::string parser_output = run_command("./parser temp/input.rs 2>&1");
-        std::string lexer_output = run_command("./lexer < temp/input.rs 2>&1");
+        CommandResult parser_result = run_command("./parser temp/input.rs 2>&1");
+        CommandResult lexer_result = run_command("./lexer < temp/input.rs 2>&1");
 
-        bool success = parser_output.find("Análisis sintáctico exitoso.") != std::string::npos;
+        bool success = (parser_result.exit_code == 0);
 
         crow::json::wvalue response;
         response["success"] = success;
-        response["ast_output"] = parser_output.empty() ? "Sin salida del parser." : parser_output;
-        response["lexer_output"] = lexer_output.empty() ? "Sin salida del lexer." : lexer_output;
+        response["ast_output"] = parser_result.output.empty() ? "Sin salida del parser." : parser_result.output;
+        response["lexer_output"] = lexer_result.output.empty() ? "Sin salida del lexer." : lexer_result.output;
+        response["message"] = success ? "Análisis sintáctico exitoso." : "Se detectaron errores sintácticos.";
 
         return crow::response{response};
     });

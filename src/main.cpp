@@ -16,10 +16,8 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    if (yyparse() == 0) {
-        std::cout << "Análisis sintáctico exitoso." << std::endl;
-    }
+    int result = yyparse();
 
     fclose(yyin);
-    return 0;
+    return result;
 }
