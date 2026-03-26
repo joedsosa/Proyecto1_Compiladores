@@ -27,10 +27,6 @@ int main() {
 
     CROW_ROUTE(app, "/")([]() {
         std::ifstream file("web/index.html");
-        if (!file.is_open()) {
-            return crow::response(500, "No se pudo abrir web/index.html");
-        }
-
         std::stringstream buffer;
         buffer << file.rdbuf();
         crow::response res(buffer.str());
@@ -40,10 +36,6 @@ int main() {
 
     CROW_ROUTE(app, "/style.css")([]() {
         std::ifstream file("web/style.css");
-        if (!file.is_open()) {
-            return crow::response(500, "No se pudo abrir web/style.css");
-        }
-
         std::stringstream buffer;
         buffer << file.rdbuf();
         crow::response res(buffer.str());
@@ -53,10 +45,6 @@ int main() {
 
     CROW_ROUTE(app, "/app.js")([]() {
         std::ifstream file("web/app.js");
-        if (!file.is_open()) {
-            return crow::response(500, "No se pudo abrir web/app.js");
-        }
-
         std::stringstream buffer;
         buffer << file.rdbuf();
         crow::response res(buffer.str());
@@ -81,7 +69,7 @@ int main() {
 
         crow::json::wvalue response;
         response["success"] = success;
-        response["parser_output"] = parser_output.empty() ? "Sin salida del parser." : parser_output;
+        response["ast_output"] = parser_output.empty() ? "Sin salida del parser." : parser_output;
         response["lexer_output"] = lexer_output.empty() ? "Sin salida del lexer." : lexer_output;
 
         return crow::response{response};
