@@ -2,32 +2,115 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Mini Rust Parser</title>
+  <title>RustParser // Compiladores</title>
   <link rel="stylesheet" href="/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div class="container">
-    <h1>Analizador Léxico/Sintáctico</h1>
-    <p>Pega tu código y presiona analizar.</p>
 
-    <textarea id="code" spellcheck="false">fn main() {
-    let x = 10;
-    return;
-}</textarea>
+  <div class="scanlines"></div>
+  <div class="crt-flicker"></div>
 
-    <div class="buttons">
-      <button id="analyzeBtn">Analizar</button>
-      <button id="clearBtn">Limpiar</button>
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <div class="logo-block">
+        <span class="logo-bracket">[</span>
+        <span class="logo-text">RUST<span class="logo-accent">PARSER</span></span>
+        <span class="logo-bracket">]</span>
+      </div>
+      <div class="header-meta">
+        <div class="meta-line">
+          <span class="label">PROYECTO_1</span>
+          <span class="sep">//</span>
+          <span class="value">COMPILADORES</span>
+        </div>
+        <div class="meta-line">
+          <span class="label">UNITEC</span>
+          <span class="sep">//</span>
+          <span class="value">FACULTAD DE INGENIERÍA</span>
+        </div>
+      </div>
+      <div class="status-bar">
+        <span class="dot blink"></span>
+        <span id="sysStatus">SISTEMA LISTO</span>
+      </div>
     </div>
+    <div class="header-line"></div>
+  </header>
 
-    <div id="statusBox" class="status neutral">Esperando análisis...</div>
+  <!-- MAIN LAYOUT -->
+  <main>
 
-    <h2>AST / Salida del Parser</h2>
-    <pre id="astOutput">Aquí aparecerá el árbol o salida del parser...</pre>
+    <!-- PANEL IZQUIERDO: Input -->
+    <section class="panel panel-left">
+      <div class="panel-title">
+        <span class="tri">▶</span> ENTRADA // CÓDIGO RUST
+      </div>
 
-    <h2>Tokens del Lexer</h2>
-    <pre id="lexerOutput">Aquí aparecerán los tokens...</pre>
-  </div>
+      <div class="line-numbers-wrap">
+        <div id="lineNumbers" class="line-numbers">1</div>
+        <textarea id="code" spellcheck="false" autocomplete="off">fn suma(a: i32, b: i32) -> i32 {
+    return a + b;
+}
+
+fn main() {
+    let x: i32 = 10;
+    let y: i32 = 20;
+    if (x < y) {
+        let resultado = suma(x, y);
+    } else {
+        return;
+    }
+}</textarea>
+      </div>
+
+      <div class="buttons">
+        <button id="analyzeBtn" class="btn-primary">
+          <span class="btn-icon">⚡</span> ANALIZAR
+        </button>
+        <button id="clearBtn" class="btn-secondary">
+          <span class="btn-icon">✕</span> LIMPIAR
+        </button>
+      </div>
+
+      <div id="statusBox" class="status neutral">
+        <span class="status-icon">◈</span>
+        <span id="statusText">Esperando análisis...</span>
+      </div>
+    </section>
+
+    <!-- PANEL DERECHO: Output -->
+    <section class="panel panel-right">
+
+      <div class="output-tabs">
+        <button class="tab active" data-tab="ast">
+          <span class="tri">▶</span> ÁRBOL SINTÁCTICO
+        </button>
+        <button class="tab" data-tab="lexer">
+          <span class="tri">▶</span> TOKENS
+        </button>
+      </div>
+
+      <div id="tab-ast" class="tab-content active">
+        <pre id="astOutput"><span class="ghost">// El árbol AST aparecerá aquí...</span></pre>
+      </div>
+
+      <div id="tab-lexer" class="tab-content">
+        <pre id="lexerOutput"><span class="ghost">// Los tokens aparecerán aquí...</span></pre>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer>
+    <span>ANALIZADOR LÉXICO / SINTÁCTICO</span>
+    <span class="sep">//</span>
+    <span>FLEX + BISON + C++</span>
+    <span class="sep">//</span>
+    <span id="clock"></span>
+  </footer>
 
   <script src="/app.js"></script>
 </body>
